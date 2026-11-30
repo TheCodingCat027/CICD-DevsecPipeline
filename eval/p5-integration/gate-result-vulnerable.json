@@ -1,0 +1,49 @@
+{
+  "decision": "fail",
+  "mode": "enforce",
+  "counts": {
+    "Critical": 11,
+    "High": 18,
+    "Medium": 29,
+    "Low": 4
+  },
+  "violations": [
+    {
+      "category": "secrets",
+      "severity": "Critical",
+      "threshold": 0,
+      "actual": 6,
+      "message": "Secrets threshold exceeded: found 6 secret(s), max_allowed=0"
+    },
+    {
+      "category": "vulnerabilities",
+      "severity": "Critical",
+      "threshold": 0,
+      "actual": 6,
+      "message": "Vulnerability threshold exceeded: 6 Critical finding(s), max=0"
+    },
+    {
+      "category": "vulnerabilities",
+      "severity": "High",
+      "threshold": 3,
+      "actual": 17,
+      "message": "Vulnerability threshold exceeded: 17 High finding(s), max=3"
+    },
+    {
+      "category": "container",
+      "severity": "High",
+      "threshold": 0,
+      "actual": 1,
+      "message": "Container must_run_as_non_root violated: 1 finding(s) indicate root execution (DSP-IMG-001)"
+    },
+    {
+      "category": "container",
+      "severity": "Medium",
+      "threshold": 0,
+      "actual": 1,
+      "message": "Container banned_base_tags violated: 1 finding(s) reference a banned tag (banned: ['latest'])"
+    }
+  ],
+  "waivers_applied": [],
+  "generated_at": "2026-11-30T05:55:11Z"
+}
