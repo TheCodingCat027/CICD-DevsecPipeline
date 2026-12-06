@@ -12,7 +12,7 @@ if ! command -v "$PYTHON" >/dev/null 2>&1; then
   PYTHON="python"
 fi
 
-TRIVY_VERSION="0.58.1"
+TRIVY_VERSION="0.76.2"
 TRIVY_BIN="${TRIVY_PATH:-${XDG_CACHE_HOME:-$HOME/.cache}/devsecops/trivy-${TRIVY_VERSION}/trivy}"
 
 echo "========================================"

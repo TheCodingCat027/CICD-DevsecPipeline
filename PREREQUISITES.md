@@ -112,9 +112,9 @@ Each stage pins a specific scanner version. You only need these if you want to r
 |---|---|---|---|
 | `secrets` | Gitleaks | `8.21.2` | Scans working tree + Git history |
 | `sast` | Semgrep | `1.100.0` (installed in `.venv` / cache) | Registry packs require internet unless `SAST_ALLOW_OFFLINE=1` |
-| `sca` | Trivy (fs) | `0.58.1` | First run downloads vulnerability DB (`trivy-db`) |
+| `sca` | Trivy (fs) | `0.76.2` | First run downloads vulnerability DB (`trivy-db`) |
 | `iac` | Hadolint + Checkov | `2.12.0` / `3.2.405` | Checkov is a Python package (`pip install checkov==3.2.405`) |
-| `container` | Trivy (image/fs) + Posture | `0.58.1` | Uses `run_posture.py` (`DSP-IMG-001/002`) |
+| `container` | Trivy (image/fs) + Posture | `0.76.2` | Uses `run_posture.py` (`DSP-IMG-001/002`) |
 | `sbom` | Syft | `1.18.1` | Generates CycloneDX SBOM (`sbom.cdx.json`) |
 | `dast` | OWASP ZAP *(disabled)* | `2.15.0` | Disabled in `stages/stages.json`; requires Docker |
 

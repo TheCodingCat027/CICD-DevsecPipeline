@@ -30,7 +30,7 @@ TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 # -- Setup Trivy configuration and binary --------------------------------------
-TRIVY_VERSION="0.58.1"
+TRIVY_VERSION="0.76.2"
 TRIVY_DB_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/devsecops/trivy-db"
 STAGE_TIMEOUT="${STAGE_TIMEOUT:-600}"
 export TRIVY_NO_PROGRESS=true

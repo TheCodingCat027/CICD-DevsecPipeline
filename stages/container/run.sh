@@ -31,7 +31,7 @@ TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 # -- Tool version constants -----------------------------------------------------
-TRIVY_VERSION="0.58.1"
+TRIVY_VERSION="0.76.2"
 TRIVY_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/devsecops/trivy-${TRIVY_VERSION}"
 TRIVY_BIN="${TRIVY_PATH:-$TRIVY_CACHE_DIR/trivy}"
 TRIVY_DB_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/devsecops/trivy-db"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-TRIVY_VERSION="0.58.1"
+TRIVY_VERSION="0.76.2"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/devsecops/trivy-${TRIVY_VERSION}"
 TRIVY_BIN="$CACHE_DIR/trivy"
 

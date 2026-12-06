@@ -3,7 +3,7 @@
 **Owner:** P2  
 **Phase:** Phase 2 (Implemented)  
 **Tool:** Aqua Security Trivy (filesystem mode)  
-**Pinned Version:** `0.58.1`  
+**Pinned Version:** `0.76.2`  
 
 ---
 
@@ -22,7 +22,7 @@ This stage runs Trivy in filesystem mode restricted strictly to vulnerability sc
 ## 2. Quick Start
 
 ### Installation
-Trivy v0.58.1 is automatically downloaded and verified by `install.sh` when `run.sh` is executed. You can also run the installer standalone:
+Trivy v0.76.2 is automatically downloaded and verified by `install.sh` when `run.sh` is executed. You can also run the installer standalone:
 
 ```bash
 bash stages/sca/install.sh
@@ -96,7 +96,7 @@ In `demo-app/seeded-vulnerabilities.json`, the SCA test vulnerabilities are list
 ## 6. Cache Paths
 
 To avoid redundant downloads in CI/CD environments and minimize execution time:
-- **Trivy Binary:** `${XDG_CACHE_HOME:-$HOME/.cache}/devsecops/trivy-0.58.1/trivy`
+- **Trivy Binary:** `${XDG_CACHE_HOME:-$HOME/.cache}/devsecops/trivy-0.76.2/trivy`
 - **Vulnerability Database:** `${XDG_CACHE_HOME:-$HOME/.cache}/devsecops/trivy-db`
 
 In CI workflows (such as GitHub Actions), caching `${HOME}/.cache/devsecops` significantly accelerates pipeline runtime.
