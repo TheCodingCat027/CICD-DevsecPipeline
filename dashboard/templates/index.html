@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevSecOps Security Pipeline</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=8" />
+  <link rel="stylesheet" href="/static/style.css?v=8" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L20 6V12C20 17 16.5 20.5 12 22C7.5 20.5 4 17 4 12V6L12 2Z"/>
+          <path d="M9 12L11 14L15 10"/>
+        </svg>
+      </div>
+      <div>
+        <h1>DevSecOps Security Pipeline</h1>
+        <p class="subtitle">Automated CI/CD Security Scanning and Policy Gate</p>
+      </div>
+    </div>
+    <div id="global-decision-pill" class="status-box">
+      <span class="status-dot"></span>
+      <span id="global-decision-text">Loading gate state...</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="pipeline">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Pipeline Simulator
+    </button>
+    <button class="tab" data-tab="stages">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Individual Stage Runner
+    </button>
+    <button class="tab" data-tab="bugs">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      Bugs vs. Fixed
+    </button>
+    <button class="tab" data-tab="brief">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Project Brief (PPT)
+    </button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: PIPELINE SIMULATOR & INTERACTIVE GATE -->
+    <section id="tab-pipeline" class="tab-panel active">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Interactive Pipeline Simulator</h2>
+            <p class="muted small">Select target and policy mode, toggle individual scanners ON/OFF, and run the live gate.</p>
+          </div>
+          <div class="btn-group">
+            <select id="pipe-target" aria-label="Scan target">
+              <option value="vulnerable">Target: demo-app/vulnerable</option>
+              <option value="fixed">Target: demo-app/fixed</option>
+            </select>
+            <select id="pipe-mode" aria-label="Policy mode">
+              <option value="enforce">Mode: enforce</option>
+              <option value="audit">Mode: audit</option>
+            </select>
+            <button id="pipe-run-btn" class="btn run-btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Simulate &amp; Run Gate
+            </button>
+          </div>
+        </div>
+
+        <div id="sim-banner" class="sim-banner">Initializing live pipeline state...</div>
+
+        <div class="pipeline-visual">
+          <button class="pv-node clickable" id="pv-commit" data-node="commit" type="button">
+            <div class="pv-tag">Trigger</div>
+            <div class="pv-title">Code Target</div>
+            <div class="pv-sub" id="pv-target-label">demo-app/vulnerable</div>
+          </button>
+
+          <div class="pv-connector" id="conn-1"><span></span></div>
+
+          <button class="pv-node clickable" id="pv-contracts" data-node="contracts" type="button">
+            <div class="pv-tag">Validate</div>
+            <div class="pv-title">Contract Check</div>
+            <div class="pv-sub">SARIF 2.1.0 + YAML</div>
+          </button>
+
+          <div class="pv-connector" id="conn-2"><span></span></div>
+
+          <div class="pv-scanners-wrap">
+            <div class="pv-group-head">
+              <span class="pv-group-label">Parallel Scanners (toggle or click)</span>
+              <button id="enable-all-stages" class="link-btn" type="button">Reset all ON</button>
+            </div>
+            <div id="stage-cards" class="pv-scanners-grid"></div>
+          </div>
+
+          <div class="pv-connector" id="conn-3"><span></span></div>
+
+          <button class="pv-node clickable" id="pv-gate" data-node="gate" type="button">
+            <div class="pv-tag">Arbiter</div>
+            <div class="pv-title">Policy Gate</div>
+            <div class="pv-sub" id="pv-gate-sub">Evaluating...</div>
+          </button>
+
+          <div class="pv-connector" id="conn-4"><span></span></div>
+
+          <div class="pv-node" id="pv-decision">
+            <div class="mini-traffic">
+              <span class="tl-bulb red" id="mini-red"></span>
+              <span class="tl-bulb amber" id="mini-amber"></span>
+              <span class="tl-bulb green" id="mini-green"></span>
+            </div>
+            <div class="pv-title" id="pv-decision-title">Decision</div>
+            <div class="pv-sub" id="pv-decision-sub">...</div>
+          </div>
+        </div>
+
+        <div id="stage-inspector" class="inspector hidden"></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <h3>Vulnerable vs. Fixed Severity</h3>
+          <p class="muted small">Click any bar to inspect matching findings.</p>
+          <div id="chart-bar-svg" class="chart-box"></div>
+        </div>
+
+        <div class="card">
+          <h3>Active Run by Stage</h3>
+          <p class="muted small">Click any slice to jump to that stage's analysis.</p>
+          <div id="chart-donut-svg" class="chart-box"></div>
+        </div>
+
+        <div class="card thresholds-card">
+          <h3>Live Gate Thresholds &amp; Waivers</h3>
+          <div class="thresholds-layout">
+            <div>
+              <div class="slider-controls">
+                <label class="slider-row">
+                  <span>Max Secrets: <strong id="sl-sec-val">0</strong></span>
+                  <input id="sl-sec" type="range" min="0" max="5" value="0" />
+                </label>
+                <label class="slider-row">
+                  <span>Max Critical: <strong id="sl-crit-val">0</strong></span>
+                  <input id="sl-crit" type="range" min="0" max="10" value="0" />
+                </label>
+                <label class="slider-row">
+                  <span>Max High: <strong id="sl-high-val">3</strong></span>
+                  <input id="sl-high" type="range" min="0" max="15" value="3" />
+                </label>
+              </div>
+              <div class="inline-checks">
+                <label><input id="sl-waive-secret" type="checkbox" /> Waive <code>aws-access-token</code></label>
+                <label><input id="sl-non-root" type="checkbox" checked /> Require non-root</label>
+              </div>
+              <div id="chart-gauges" class="gauges-box"></div>
+            </div>
+            <div>
+              <h4 class="small muted" style="text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.5rem;">Active Policy Violations</h4>
+              <ul id="pipe-violations" class="violation-list"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INDIVIDUAL STAGE RUNNER & ANALYSIS -->
+    <section id="tab-stages" class="tab-panel">
+      <div class="runner-grid">
+        <div class="card">
+          <h2>Run Individual Stage</h2>
+          <p class="muted small">Execute one real scanner binary locally and inspect its SARIF output.</p>
+
+          <label style="display:block; margin-bottom:0.75rem;">
+            <span class="small muted" style="display:block; margin-bottom:0.25rem;">Target Directory</span>
+            <select id="sr-target" style="width:100%;">
+              <option value="vulnerable">demo-app/vulnerable</option>
+              <option value="fixed">demo-app/fixed</option>
+            </select>
+          </label>
+
+          <div id="sr-stage-list" class="stage-select-list"></div>
+
+          <button id="sr-run-stage-btn" class="btn run-btn" style="width:100%; justify-content:center;" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Run Selected Stage Live
+          </button>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:1rem 0;" />
+
+          <h3>Verification Suites</h3>
+          <div class="suite-grid">
+            <button class="btn small-btn teal-btn run-check-btn" data-target="integration" type="button">Run Integration (4)</button>
+            <button class="btn small-btn teal-btn run-check-btn" data-target="pytest" type="button">Run Pytest (50)</button>
+            <button class="btn small-btn run-check-btn" data-target="validate" type="button">Validate Samples</button>
+            <button class="btn small-btn run-check-btn" data-target="converter_tests" type="button">Converter Tests</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 id="sr-result-title">Stage / Suite Analysis</h2>
+              <p id="sr-result-sub" class="muted small">Select a stage or verification suite on the left and run it live.</p>
+            </div>
+            <span id="sr-result-badge" class="tag neutral">Idle</span>
+          </div>
+
+          <div id="sr-metrics" class="analysis-metrics hidden"></div>
+          <div id="sr-findings-wrap" class="table-wrap hidden">
+            <table>
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Rule / CVE</th>
+                  <th>Location</th>
+                  <th>Description &amp; Fix</th>
+                </tr>
+              </thead>
+              <tbody id="sr-findings-body"></tbody>
+            </table>
+          </div>
+
+          <details id="sr-sarif-details" class="raw-details hidden">
+            <summary>Inspect Generated SARIF 2.1.0 JSON</summary>
+            <pre id="sr-sarif-pre" class="terminal-box"></pre>
+          </details>
+
+          <pre id="sr-log-pre" class="terminal-box hidden"></pre>
+        </div>
+      </div>
+
+      <!-- SBOM & EXPLORER -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>SBOM Package Inventory</h3>
+            <p class="muted small">Click any package to filter the normalized findings table below.</p>
+          </div>
+          <span id="sbom-meta" class="tag neutral">CycloneDX</span>
+        </div>
+        <div id="sbom-cards" class="sbom-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Normalized Findings Explorer</h3>
+            <p class="muted small">Click any row to inspect SHA-256 fingerprint, CWE, and remediation details.</p>
+          </div>
+          <div class="filters">
+            <select id="f-dataset">
+              <option value="vulnerable">Vulnerable App</option>
+              <option value="fixed">Fixed App</option>
+            </select>
+            <select id="f-stage">
+              <option value="all">All Stages</option>
+              <option value="secrets">secrets</option>
+              <option value="sast">sast</option>
+              <option value="sca">sca</option>
+              <option value="iac">iac</option>
+              <option value="container">container</option>
+            </select>
+            <select id="f-severity">
+              <option value="all">All Severities</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <input id="f-search" type="search" placeholder="Search rule, package, CVE..." />
+            <button id="f-clear-btn" class="btn small-btn" type="button">Clear</button>
+          </div>
+        </div>
+        <div id="findings-count-label" class="muted small mb-sm"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Severity</th>
+                <th>Stage / Tool</th>
+                <th>Rule / CVE</th>
+                <th>Location</th>
+                <th>Issue &amp; Fix</th>
+              </tr>
+            </thead>
+            <tbody id="findings-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BUGS VS FIXED -->
+    <section id="tab-bugs" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>App Bug Map (<code>V1-V8</code>)</h2>
+            <p class="muted small">Click any flaw pin to jump directly to the highlighted line in the Vulnerable vs. Fixed code.</p>
+          </div>
+          <div id="comp-badges" class="btn-group"></div>
+        </div>
+        <div id="anatomy-grid" class="anatomy-grid"></div>
+      </div>
+
+      <div class="card" id="code-diff-card">
+        <div class="card-head">
+          <div>
+            <h2>Side-by-Side Code Comparison</h2>
+            <p class="muted small">Red highlight: planted vulnerability | Lime highlight: security fix</p>
+          </div>
+          <div id="diff-file-buttons" class="btn-group"></div>
+        </div>
+        <div class="two-col">
+          <div class="diff-pane">
+            <div class="code-title fail-text">Vulnerable: <code>demo-app/vulnerable/<span id="diff-name-v"></span></code></div>
+            <div id="code-vuln" class="code-box"></div>
+          </div>
+          <div class="diff-pane">
+            <div class="code-title pass-text">Fixed: <code>demo-app/fixed/<span id="diff-name-f"></span></code></div>
+            <div id="code-fixed" class="code-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROJECT BRIEF (PPT REFERENCE) -->
+    <section id="tab-brief" class="tab-panel">
+      <div class="brief-grid">
+        <div class="card">
+          <h3>Project Cause</h3>
+          <p class="small">Moves security checks left into CI/CD so hardcoded secrets, insecure code, outdated dependencies, and misconfigured containers are caught and blocked before deployment.</p>
+        </div>
+        <div class="card">
+          <h3>Core Design Principle</h3>
+          <p class="small"><strong>Scanners report, the gate decides.</strong> Every stage normalizes tool output into SARIF 2.1.0 and exits <code>0</code> even when findings exist. Only <code>gate/run_gate.py</code> evaluates <code>security-policy.yaml</code> and blocks deploys.</p>
+        </div>
+        <div class="card">
+          <h3>Gate Exit Contract</h3>
+          <ul class="small" style="margin:0; padding-left:1.1rem;">
+            <li><code>Exit 0</code>: Policy satisfied (or <code>mode: audit</code>), deploy permitted</li>
+            <li><code>Exit 1</code>: Policy violated in <code>enforce</code> mode, deploy blocked</li>
+            <li><code>Exit 2</code>: Invalid SARIF or policy YAML, fail-closed block</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Pipeline Stages and Team Ownership</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>Scanner Tool</th>
+                <th>Owner</th>
+                <th>Status</th>
+                <th>What It Detects</th>
+              </tr>
+            </thead>
+            <tbody id="brief-stages-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js?v=8"></script>
+</body>
+</html>
